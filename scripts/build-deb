@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+output=${1:-"$root/dist"}
+mkdir -p "$output"
+output=$(realpath "$output")
+cd "$root"
+
+cargo build --locked --release
+binary="${CARGO_TARGET_DIR:-target}/release/cabynotes"
+version=$("$binary" --version | cut -d' ' -f2)
+architecture=$(dpkg --print-architecture)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+# dpkg-shlibdeps resolves the GTK and GLib package names on the build distro.
+mkdir "$scratch/debian"
+printf 'Source: cabynotes\n\nPackage: cabynotes\nArchitecture: any\n' > "$scratch/debian/control"
+binary=$(realpath "$binary")
+dependencies=$(cd "$scratch" && dpkg-shlibdeps -O -e"$binary")
+dependencies=${dependencies#shlibs:Depends=}
+package="$scratch/package"
+"$root/scripts/install-files" "$binary" "$package"
+install -d "$package/DEBIAN"
+cat > "$package/DEBIAN/control" <<CONTROL
+Package: cabynotes
+Version: $version
+Section: editors
+Priority: optional
+Architecture: $architecture
+Maintainer: CabyNotes maintainers
+Depends: $dependencies
+Homepage: https://github.com/RasmusLauritsen/CabyNotes
+Description: A small plain-text editor for Linux
+ CabyNotes offers a single document, Find and Replace, and F5 time and date insertion.
+CONTROL
+dpkg-deb --root-owner-group --build "$package" "$output/cabynotes_${version}_${architecture}.deb"

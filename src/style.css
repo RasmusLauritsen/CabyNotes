@@ -1,0 +1,25 @@
+.caby-menubar {
+    border-bottom: 1px solid alpha(currentColor, 0.16);
+    padding: 1px 5px;
+}
+
+.caby-menubar > item {
+    padding: 4px 9px;
+}
+
+.caby-editor {
+    font: 11pt monospace;
+}
+
+.caby-status {
+    border-top: 1px solid alpha(currentColor, 0.16);
+    font-size: 0.88em;
+}
+
+.caby-status label {
+    padding: 4px 12px;
+}
+
+.caby-search .feedback {
+    min-height: 1.5em;
+}

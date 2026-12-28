@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+binary=$1
+destination=$2
+app_id=io.github.RasmusLauritsen.CabyNotes
+
+install -Dm755 "$binary" "$destination/usr/bin/cabynotes"
+install -Dm644 "$root/packaging/$app_id.desktop" "$destination/usr/share/applications/$app_id.desktop"
+install -Dm644 "$root/assets/icon.svg" "$destination/usr/share/icons/hicolor/scalable/apps/$app_id.svg"

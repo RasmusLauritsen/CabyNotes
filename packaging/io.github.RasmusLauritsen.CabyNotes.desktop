@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CabyNotes
+Comment=Edit plain text
+Exec=cabynotes %F
+Icon=io.github.RasmusLauritsen.CabyNotes
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+Keywords=notepad;text;editor;
+StartupNotify=true
