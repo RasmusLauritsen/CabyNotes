@@ -35,3 +35,5 @@ Open **CabyNotes** from your application launcher, or run `cabynotes notes.txt` 
 | **Ctrl+Shift+S** | Save As |
 
 Find and Replace searches for the text you type. You can match case, search up or down, and wrap around the document. Toggle word wrap in **Format** and the status bar in **View**. CabyNotes opens UTF-8 files and saves using the file’s line-ending style.
+
+![The Replace dialog with Find Next, Replace, and Replace All](docs/replace.png)

@@ -346,8 +346,11 @@ impl Editor {
         });
         let buffer = self.buffer();
         buffer.set_text(&document.text);
-        buffer.place_cursor(&buffer.start_iter());
-        self.view.scroll_mark_onscreen(&buffer.get_insert());
+        let mut start = buffer.start_iter();
+        buffer.place_cursor(&start);
+        if self.view.is_mapped() {
+            self.view.scroll_to_iter(&mut start, 0.0, true, 0.0, 0.0);
+        }
         self.dirty.set(false);
         self.update_status();
         self.update_position();
