@@ -3,6 +3,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc='A small plain-text editor for Linux'
 arch=('x86_64')
+options=('!debug')
 url='https://github.com/RasmusLauritsen/CabyNotes'
 depends=('gtk4')
 makedepends=('git' 'rust' 'pkgconf')

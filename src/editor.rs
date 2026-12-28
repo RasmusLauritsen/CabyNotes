@@ -210,8 +210,9 @@ impl Editor {
     }
 
     pub fn replace_all(&self, search: &Search, replacement: &str) -> usize {
-        let (new_text, count) = search.replace_all(self.text().as_str(), replacement);
-        if count > 0 && new_text != self.text().as_str() {
+        let text = self.text();
+        let (new_text, count) = search.replace_all(text.as_str(), replacement);
+        if count > 0 && new_text != text.as_str() {
             let buffer = self.buffer();
             let cursor = buffer.cursor_position();
             buffer.begin_user_action();
@@ -346,6 +347,7 @@ impl Editor {
         let buffer = self.buffer();
         buffer.set_text(&document.text);
         buffer.place_cursor(&buffer.start_iter());
+        self.view.scroll_mark_onscreen(&buffer.get_insert());
         self.dirty.set(false);
         self.update_status();
         self.update_position();

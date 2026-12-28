@@ -147,16 +147,24 @@ impl FindDialog {
             }
         });
         let keys = gtk::EventControllerKey::new();
-        let window = self.window.downgrade();
-        keys.connect_key_pressed(move |_, key, _, _| {
-            if key == gtk::gdk::Key::Escape {
-                if let Some(window) = window.upgrade() {
-                    window.close();
+        let weak = Rc::downgrade(editor);
+        keys.connect_key_pressed(move |_, key, _, modifiers| {
+            let Some(editor) = weak.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            match key {
+                gtk::gdk::Key::Escape => editor.search.window.close(),
+                gtk::gdk::Key::F3 => {
+                    let direction = if modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK) {
+                        Direction::Backward
+                    } else {
+                        Direction::Forward
+                    };
+                    editor.search.find(&editor, direction);
                 }
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
+                _ => return glib::Propagation::Proceed,
             }
+            glib::Propagation::Stop
         });
         self.window.add_controller(keys);
     }
