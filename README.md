@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="64" height="64" alt="Pixel art capybara with a blue notepad">
+
 # CabyNotes
 
 CabyNotes is a small Linux text editor in the spirit of classic Windows Notepad. Open a file, jot down a note, or replace a phrase in a plain text window with familiar menus and shortcuts.
