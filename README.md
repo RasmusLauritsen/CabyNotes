@@ -18,7 +18,8 @@
 
 Open a file, jot down a note, or replace a phrase using familiar menus and
 shortcuts. CabyNotes opens UTF-8 files and saves using the file’s line-ending
-style. The **Format** menu toggles word wrap, and **View** toggles the status bar.
+style. Use **Format** to toggle word wrap and **View** to show line numbers or hide
+the status bar.
 
 ## Installation
 
