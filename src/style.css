@@ -23,3 +23,8 @@
 .caby-search .feedback {
     min-height: 1.5em;
 }
+
+.caby-line-numbers {
+    background-color: alpha(currentColor, 0.06);
+    border-right: 1px solid alpha(currentColor, 0.16);
+}

@@ -94,6 +94,12 @@ impl Editor {
             .vexpand(true)
             .child(&view)
             .build();
+        let line_numbers = crate::line_numbers::attach(&view, &scroll);
+        window.add_action(&gio::PropertyAction::new(
+            "line-numbers",
+            &line_numbers,
+            "visible",
+        ));
         let status = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         status.add_css_class("caby-status");
         status.set_accessible_role(gtk::AccessibleRole::Status);
@@ -539,7 +545,10 @@ fn menu_model() -> gio::Menu {
             ],
         ),
         ("F_ormat", &[&[("_Word Wrap", "wrap")]]),
-        ("_View", &[&[("_Status Bar", "status")]]),
+        (
+            "_View",
+            &[&[("_Status Bar", "status"), ("_Line Numbers", "line-numbers")]],
+        ),
         ("_Help", &[&[("_About CabyNotes", "about")]]),
     ] {
         let submenu = gio::Menu::new();
@@ -593,6 +602,15 @@ mod tests {
         assert_eq!(editor.position.label(), "Ln 1, Col 1");
         assert_eq!(editor.line_ending.label(), "Windows (CRLF)");
         assert_eq!(editor.encoding.label(), "UTF-8 with BOM");
+
+        let numbers = window.lookup_action("line-numbers").unwrap();
+        assert_eq!(numbers.state(), Some(false.to_variant()));
+        numbers.activate(None);
+        assert_eq!(numbers.state(), Some(true.to_variant()));
+        assert_eq!(editor.text(), "Écho echo\nAnother line\n");
+        assert!(!editor.dirty.get());
+        numbers.activate(None);
+        assert_eq!(numbers.state(), Some(false.to_variant()));
 
         assert_eq!(app.accels_for_action("win.timestamp"), ["F5"]);
         window.lookup_action("timestamp").unwrap().activate(None);
