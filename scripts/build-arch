@@ -4,6 +4,8 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 container=${CONTAINER_RUNTIME:-docker}
 mkdir -p "$root/dist"
+# The variables inside the single-quoted command expand in the container.
+# shellcheck disable=SC2016
 "$container" run --rm -v "$root:/project:ro" -v "$root/dist:/out" docker.io/library/archlinux:base-devel     bash -euc '
         pacman -Syu --noconfirm --needed gtk4 git rust pkgconf xorg-server-xvfb xorg-xauth dbus ttf-dejavu
         useradd --create-home builder
@@ -13,7 +15,8 @@ mkdir -p "$root/dist"
         cd /work
         runuser -u builder -- git reset --hard HEAD
         revision=$(runuser -u builder -- git rev-parse HEAD)
-        runuser -u builder -- env             CABYNOTES_SOURCE_URL=file:///work             CABYNOTES_SOURCE_REF="commit=$revision"             MAKEFLAGS=-j2 makepkg -p packaging/arch/PKGBUILD --noconfirm
+        cd packaging/arch
+        runuser -u builder -- env             CABYNOTES_SOURCE_URL=file:///work             CABYNOTES_SOURCE_REF="commit=$revision"             MAKEFLAGS=-j2 makepkg --noconfirm
         pacman -U --noconfirm ./*.pkg.tar.zst
         cabynotes --version
         install -m644 ./*.pkg.tar.zst /out/
