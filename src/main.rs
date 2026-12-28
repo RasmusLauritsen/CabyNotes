@@ -1,5 +1,6 @@
 mod editor;
 mod find_dialog;
+mod line_numbers;
 
 use gtk::{gio, prelude::*};
 
