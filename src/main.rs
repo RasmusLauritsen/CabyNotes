@@ -1,47 +1,68 @@
 mod editor;
+mod files;
 mod find_dialog;
-mod line_numbers;
+mod pages;
+mod theme;
 
-use gtk::{gio, prelude::*};
+use eframe::egui;
+use std::process::{Command, ExitCode};
 
 const APP_ID: &str = "io.github.RasmusLauritsen.CabyNotes";
 
-fn main() -> gtk::glib::ExitCode {
-    if std::env::args_os()
-        .nth(1)
-        .is_some_and(|arg| arg == "--version")
-    {
+fn main() -> ExitCode {
+    let mut args = std::env::args_os().skip(1);
+    let first = args.next();
+    if first.as_deref() == Some("--version".as_ref()) {
         println!("CabyNotes {}", env!("CARGO_PKG_VERSION"));
-        return gtk::glib::ExitCode::SUCCESS;
+        return ExitCode::SUCCESS;
     }
 
-    let app = gtk::Application::builder()
-        .application_id(APP_ID)
-        .flags(gio::ApplicationFlags::HANDLES_OPEN)
-        .build();
-    app.connect_startup(|app| {
-        if let Some(display) = gtk::gdk::Display::default() {
-            let style = gtk::CssProvider::new();
-            style.load_from_data(include_str!("style.css"));
-            gtk::style_context_add_provider_for_display(
-                &display,
-                &style,
-                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
+    let first = if first.as_deref() == Some("--".as_ref()) {
+        args.next()
+    } else {
+        first
+    };
+
+    // Initialize the locale before the event loop starts threads.
+    unsafe { libc::setlocale(libc::LC_TIME, c"".as_ptr()) };
+    let result = (|| {
+        for file in args {
+            let mut child = Command::new(std::env::current_exe()?)
+                .arg("--")
+                .arg(file)
+                .spawn()?;
+            std::thread::spawn(move || {
+                let _ = child.wait();
+            });
         }
-        editor::set_accelerators(app);
-    });
-    app.connect_activate(|app| {
-        if let Some(window) = app.active_window() {
-            window.present();
-        } else {
-            editor::Editor::open_window(app, None);
+        let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))?;
+        let options = eframe::NativeOptions {
+            renderer: eframe::Renderer::Glow,
+            viewport: egui::ViewportBuilder::default()
+                .with_app_id(APP_ID)
+                .with_icon(icon)
+                .with_inner_size([850.0, 530.0])
+                .with_min_inner_size([300.0, 220.0]),
+            ..Default::default()
+        };
+        eframe::run_native(
+            "CabyNotes",
+            options,
+            Box::new(move |cc| {
+                let mut editor = editor::Editor::new(&cc.egui_ctx);
+                if let Some(path) = first {
+                    editor.open(&gio::File::for_commandline_arg(path));
+                }
+                Ok(Box::new(editor))
+            }),
+        )?;
+        Ok::<(), Box<dyn std::error::Error>>(())
+    })();
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("CabyNotes: {error}");
+            ExitCode::FAILURE
         }
-    });
-    app.connect_open(|app, files, _| {
-        for file in files {
-            editor::Editor::open_window(app, Some(file));
-        }
-    });
-    app.run()
+    }
 }

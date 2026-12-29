@@ -7,7 +7,7 @@ mkdir -p "$root/dist"
 # The variables inside the single-quoted command expand in the container.
 # shellcheck disable=SC2016
 "$container" run --rm -v "$root:/project:ro" -v "$root/dist:/out" docker.io/library/archlinux:base-devel     bash -euc '
-        pacman -Syu --noconfirm --needed gtk4 git rust pkgconf xorg-server-xvfb xorg-xauth dbus ttf-dejavu
+        pacman -Syu --noconfirm --needed glib2 wayland git rust pkgconf
         useradd --create-home builder
         mkdir /work
         cp -a /project/.git /work/

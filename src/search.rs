@@ -55,9 +55,30 @@ impl Search {
             .is_some_and(|found| found.range() == (0..selected.len()))
     }
 
-    pub fn replace_all(&self, text: &str, replacement: &str) -> (String, usize) {
-        let count = self.0.find_iter(text).count();
+    pub fn replace_all_with_limit(
+        &self,
+        text: &str,
+        replacement: &str,
+        limit: usize,
+    ) -> Option<(String, usize)> {
+        let (count, removed) = self
+            .0
+            .find_iter(text)
+            .fold((0_usize, 0), |(count, removed), found| {
+                (count + 1, removed + found.len())
+            });
+        let length = count
+            .checked_mul(replacement.len())?
+            .checked_add(text.len() - removed)?;
+        if length > limit {
+            return None;
+        }
         let result = self.0.replace_all(text, NoExpand(replacement));
-        (result.into_owned(), count)
+        Some((result.into_owned(), count))
+    }
+
+    pub fn replace_all(&self, text: &str, replacement: &str) -> (String, usize) {
+        self.replace_all_with_limit(text, replacement, usize::MAX)
+            .expect("replacement length fits in a usize")
     }
 }

@@ -18,20 +18,17 @@ jobs:
   ubuntu:
     name: Ubuntu tests and package
     runs-on: ubuntu-24.04
-    env:
-      GTK_A11Y: none
-      GSK_RENDERER: cairo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev xvfb xauth dbus fonts-dejavu-core desktop-file-utils dpkg-dev
+          sudo apt-get install -y --no-install-recommends libglib2.0-dev libwayland-dev desktop-file-utils dpkg-dev
           rustup update stable --no-self-update
       - run: cargo +stable fmt --all -- --check
       - run: cargo +stable clippy --locked --all-targets -- -D warnings
-      - run: dbus-run-session -- xvfb-run -a cargo +stable test --locked
+      - run: cargo +stable test --locked
       - run: |
           desktop-file-validate packaging/*.desktop
           RUSTUP_TOOLCHAIN=stable scripts/build-deb

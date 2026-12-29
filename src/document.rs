@@ -67,7 +67,7 @@ impl Document {
         };
 
         Ok(Self {
-            text: normalize_newlines(text),
+            text: normalize_newlines(text).into_owned(),
             format: Format { line_ending, bom },
         })
     }
@@ -78,11 +78,19 @@ impl Document {
         if format.bom {
             bytes.extend_from_slice(BOM);
         }
-        bytes.extend_from_slice(text.replace('\n', format.line_ending.sequence()).as_bytes());
+        if format.line_ending == LineEnding::Lf {
+            bytes.extend_from_slice(text.as_bytes());
+        } else {
+            bytes.extend_from_slice(text.replace('\n', format.line_ending.sequence()).as_bytes());
+        }
         bytes
     }
 }
 
-fn normalize_newlines(text: &str) -> String {
-    text.replace("\r\n", "\n").replace('\r', "\n")
+fn normalize_newlines(text: &str) -> std::borrow::Cow<'_, str> {
+    if text.contains('\r') {
+        text.replace("\r\n", "\n").replace('\r', "\n").into()
+    } else {
+        text.into()
+    }
 }

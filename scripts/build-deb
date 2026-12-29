@@ -14,7 +14,7 @@ architecture=$(dpkg --print-architecture)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-# dpkg-shlibdeps resolves the GTK and GLib package names on the build distro.
+# dpkg-shlibdeps resolves linked libraries. The control file also lists libraries loaded at runtime.
 mkdir "$scratch/debian"
 printf 'Source: cabynotes\n\nPackage: cabynotes\nArchitecture: any\n' > "$scratch/debian/control"
 binary=$(realpath "$binary")
@@ -30,7 +30,8 @@ Section: editors
 Priority: optional
 Architecture: $architecture
 Maintainer: CabyNotes maintainers
-Depends: $dependencies
+Depends: $dependencies, libegl1, libgl1, libwayland-client0, libwayland-cursor0, libwayland-egl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2, fontconfig, libdbus-1-3
+Recommends: xdg-desktop-portal | zenity
 Homepage: https://github.com/RasmusLauritsen/CabyNotes
 Description: A small plain-text editor for Linux
  CabyNotes offers a single document, Find and Replace, and F5 time and date insertion.
