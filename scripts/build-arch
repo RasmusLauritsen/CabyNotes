@@ -7,7 +7,7 @@ mkdir -p "$root/dist"
 # The variables inside the single-quoted command expand in the container.
 # shellcheck disable=SC2016
 "$container" run --rm -v "$root:/project:ro" -v "$root/dist:/out" docker.io/library/archlinux:base-devel     bash -euc '
-        pacman -Syu --noconfirm --needed glib2 wayland git rust pkgconf
+        pacman -Syu --noconfirm --needed git
         useradd --create-home builder
         mkdir /work
         cp -a /project/.git /work/
@@ -16,6 +16,9 @@ mkdir -p "$root/dist"
         runuser -u builder -- git reset --hard HEAD
         revision=$(runuser -u builder -- git rev-parse HEAD)
         cd packaging/arch
+        metadata=$(runuser -u builder -- makepkg --printsrcinfo)
+        mapfile -t dependencies < <(awk "\$1 ~ /^(depends|makedepends|checkdepends)\$/ { print \$3 }" <<< "$metadata")
+        pacman -S --noconfirm --needed "${dependencies[@]}"
         runuser -u builder -- env             CABYNOTES_SOURCE_URL=file:///work             CABYNOTES_SOURCE_REF="commit=$revision"             MAKEFLAGS=-j2 makepkg --noconfirm
         pacman -U --noconfirm ./*.pkg.tar.zst
         cabynotes --version
