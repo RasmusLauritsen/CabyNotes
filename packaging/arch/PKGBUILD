@@ -5,9 +5,10 @@ pkgdesc='A small plain-text editor for Linux'
 arch=('x86_64')
 options=('!debug')
 url='https://github.com/RasmusLauritsen/CabyNotes'
-depends=('gtk4')
+depends=('glib2' 'libglvnd' 'wayland' 'libxkbcommon' 'libxkbcommon-x11' 'libx11' 'libxrandr' 'libxi' 'libxcursor' 'fontconfig' 'dbus')
+optdepends=('xdg-desktop-portal: desktop file dialogs with a compatible portal backend'
+            'zenity: fallback file dialogs')
 makedepends=('git' 'rust' 'pkgconf')
-checkdepends=('xorg-server-xvfb' 'xorg-xauth' 'dbus' 'ttf-dejavu')
 source=("$pkgname::git+${CABYNOTES_SOURCE_URL:-$url.git}#${CABYNOTES_SOURCE_REF:-tag=v$pkgver}")
 sha256sums=('SKIP')
 
@@ -23,7 +24,7 @@ build() {
 
 check() {
     cd "$pkgname"
-    GTK_A11Y=none GSK_RENDERER=cairo dbus-run-session -- xvfb-run -a cargo test --frozen
+    cargo test --frozen
 }
 
 package() {

@@ -19,7 +19,12 @@
 Open a file, jot down a note, or replace a phrase using familiar menus and
 shortcuts. CabyNotes opens UTF-8 files and saves using the file’s line-ending
 style. Use **Format** to toggle word wrap and **View** to show line numbers or hide
-the status bar.
+the status bar. Choose **View → Appearance** to follow the system or switch to
+Light or Dark. CabyNotes remembers your choice.
+
+Large documents open in editable sections. Use the section buttons to move
+through the file. Find, Replace All, and Save work on the whole document.
+CabyNotes supports files up to 64 MiB.
 
 ## Installation
 

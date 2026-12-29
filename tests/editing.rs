@@ -3,7 +3,7 @@ use cabynotes::{
     search::{Direction, Search},
     timestamp,
 };
-use gtk::glib::DateTime;
+use glib::DateTime;
 
 #[test]
 fn utf8_unix_round_trips() {
@@ -124,6 +124,16 @@ fn replace_all_treats_replacement_as_literal_and_does_not_rescan() {
     );
     assert_eq!(search.replace_all("b.", "$0a"), ("b.".to_owned(), 0));
     assert_eq!(search.replace_all("A a.", ""), (" .".to_owned(), 2));
+}
+
+#[test]
+fn replace_all_checks_the_result_size_using_utf8_byte_lengths() {
+    let search = Search::new("k", false).unwrap();
+    assert_eq!(
+        search.replace_all_with_limit("K K", "xy", 5),
+        Some(("xy xy".to_owned(), 2))
+    );
+    assert_eq!(search.replace_all_with_limit("K K", "xy", 4), None);
 }
 
 #[test]

@@ -1,4 +1,3 @@
-use gtk::glib;
 use std::ffi::CStr;
 
 pub fn format(date_time: &glib::DateTime, twelve_hour: bool) -> Result<String, glib::BoolError> {
@@ -12,7 +11,7 @@ pub fn format(date_time: &glib::DateTime, twelve_hour: bool) -> Result<String, g
 
 pub fn now() -> Result<String, glib::BoolError> {
     let sample = glib::DateTime::now_local()?;
-    // GTK initializes the process locale. Copy the locale's time format before examining it.
+    // Copy the locale's time format before examining it.
     let pattern = unsafe { CStr::from_ptr(libc::nl_langinfo(libc::T_FMT)) }.to_string_lossy();
     let twelve_hour = ["%I", "%l", "%r", "%p", "%OI"]
         .iter()
